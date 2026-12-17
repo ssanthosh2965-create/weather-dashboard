@@ -1,0 +1,445 @@
+/* Weather Dashboard - mobile-first, colour theme changes with the weather */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Registered so the background colours can animate smoothly between themes */
+@property --bg1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4338ca;
+}
+
+@property --bg2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0e7490;
+}
+
+:root {
+  --bg1: #4338ca;
+  --bg2: #0e7490;
+  --accent: #4338ca;
+  --ink: #1b1f3b;
+  --muted: #3f465c;
+  --card: rgba(255, 255, 255, 0.95);
+  --focus: #1a56db;
+}
+
+/* Themes (set by script.js on the body) - all dark enough for white text */
+body[data-theme="default"] { --bg1: #4338ca; --bg2: #0e7490; --accent: #4338ca; }
+body[data-theme="sunny"]   { --bg1: #c2410c; --bg2: #a16207; --accent: #b3380a; }
+body[data-theme="cloudy"]  { --bg1: #475569; --bg2: #334155; --accent: #3b4a5f; }
+body[data-theme="rain"]    { --bg1: #1d4ed8; --bg2: #1e3a8a; --accent: #1d4ed8; }
+body[data-theme="storm"]   { --bg1: #4c1d95; --bg2: #1e1b4b; --accent: #4c1d95; }
+body[data-theme="snow"]    { --bg1: #0369a1; --bg2: #155e75; --accent: #0369a1; }
+body[data-theme="night"]   { --bg1: #1e1b4b; --bg2: #0f172a; --accent: #3730a3; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: linear-gradient(160deg, var(--bg1), var(--bg2));
+  background-repeat: no-repeat;
+  background-size: cover;
+  overflow-wrap: break-word;
+  transition: --bg1 0.8s ease, --bg2 0.8s ease;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Header */
+.site-header {
+  padding: 2rem 0 1.25rem;
+  color: #ffffff;
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+
+.logo {
+  display: inline-block;
+  animation: float 3.5s ease-in-out infinite;
+}
+
+.subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 1.05rem;
+}
+
+main {
+  flex: 1;
+  padding-bottom: 2rem;
+}
+
+/* Search card */
+.search-box {
+  padding: 1.25rem;
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.search-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+input[type="text"] {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.5rem 0.9rem;
+  font: inherit;
+  color: var(--ink);
+  background: #ffffff;
+  border: 2px solid #5b6275;
+  border-radius: 10px;
+}
+
+input[type="text"]:focus {
+  border-color: var(--focus);
+}
+
+.btn {
+  min-height: 2.9rem;
+  padding: 0.5rem 1.6rem;
+  font: inherit;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  filter: brightness(1.12);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Recent searches */
+.recent {
+  margin-top: 1.1rem;
+}
+
+.recent-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.recent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.recent-btn {
+  min-height: 2.4rem;
+  padding: 0.3rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent);
+  background: #ffffff;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.recent-btn:hover {
+  color: #ffffff;
+  background: var(--accent);
+  transform: translateY(-2px);
+}
+
+.recent-btn:active {
+  transform: scale(0.95);
+}
+
+/* Status: loading / error / info */
+.status {
+  margin-top: 1.25rem;
+  padding: 0.9rem 1.1rem;
+  font-weight: 600;
+  background: var(--card);
+  border-left: 6px solid var(--accent);
+  border-radius: 10px;
+  animation: fadeUp 0.35s ease both;
+}
+
+.status--loading::before {
+  content: "";
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.6rem;
+  vertical-align: -0.2rem;
+  border: 3px solid #c7cbe0;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.status--error {
+  color: #8f1317;
+  background: #fdeaea;
+  border-left-color: #a4161a;
+}
+
+/* Current weather */
+.current,
+.forecast {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  animation: fadeUp 0.55s ease both;
+}
+
+.current h2,
+.forecast h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.big-icon {
+  margin: 0 0 0.5rem;
+  font-size: 4rem;
+  line-height: 1.1;
+  animation: float 3s ease-in-out infinite;
+}
+
+.current-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+.stat {
+  padding: 0.8rem 1rem;
+  background: #f2f4fb;
+  border-left: 6px solid var(--accent);
+  border-radius: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18);
+}
+
+.stat p {
+  margin: 0;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Forecast cards */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  min-width: 0;
+  padding: 1rem 0.75rem;
+  text-align: center;
+  background: #f2f4fb;
+  border-top: 6px solid var(--accent);
+  border-radius: 12px;
+  animation: fadeUp 0.5s ease both;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:nth-child(1) { animation-delay: 0.05s; }
+.card:nth-child(2) { animation-delay: 0.12s; }
+.card:nth-child(3) { animation-delay: 0.19s; }
+.card:nth-child(4) { animation-delay: 0.26s; }
+.card:nth-child(5) { animation-delay: 0.33s; }
+
+.card:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+}
+
+.card-day {
+  margin: 0;
+  font-weight: 700;
+}
+
+.card-date {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.card-icon {
+  margin: 0.3rem 0;
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+
+.card-desc {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.card-temp {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.card-wind {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Footer */
+.site-footer {
+  padding: 1.1rem 0;
+  color: #ffffff;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer a {
+  color: #ffffff;
+}
+
+.site-footer a:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Wider screens */
+@media (min-width: 768px) {
+  .site-header h1 {
+    font-size: 2.4rem;
+  }
+
+  .search-box,
+  .current,
+  .forecast {
+    padding: 1.75rem;
+  }
+
+  .search-row {
+    flex-direction: row;
+  }
+
+  input[type="text"] {
+    flex: 1;
+  }
+
+  .current-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

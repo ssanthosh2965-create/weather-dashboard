@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather Dashboard</title>
+  <meta name="description" content="Search any city to see the current weather and a 5-day forecast, powered by the Open-Meteo API.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="default">
+  <header class="site-header">
+    <div class="wrap">
+      <h1><span class="logo" aria-hidden="true">&#127780;&#65039;</span> Weather Dashboard</h1>
+      <p class="subtitle">Search a city for the current weather and a 5-day forecast.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="search-box" aria-labelledby="search-title">
+      <h2 id="search-title" class="sr-only">Search for a city</h2>
+      <form id="search-form" novalidate>
+        <label for="city-input">City name</label>
+        <div class="search-row">
+          <input type="text" id="city-input" name="city" placeholder="e.g. Chennai" autocomplete="off" required>
+          <button type="submit" class="btn">Search</button>
+        </div>
+      </form>
+
+      <div id="recent-section" class="recent" hidden>
+        <h2 class="recent-title">Recent searches</h2>
+        <div id="recent-list" class="recent-list"></div>
+      </div>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+    <section id="current-section" class="current" aria-labelledby="current-title" hidden>
+      <h2 id="current-title">Current weather in <span id="place-name"></span></h2>
+      <p id="current-icon" class="big-icon" aria-hidden="true"></p>
+      <div class="current-grid">
+        <div class="stat">
+          <p class="stat-label">Temperature</p>
+          <p class="stat-value"><span id="temp"></span> &deg;C</p>
+        </div>
+        <div class="stat">
+          <p class="stat-label">Wind speed</p>
+          <p class="stat-value"><span id="wind"></span> km/h</p>
+        </div>
+        <div class="stat">
+          <p class="stat-label">Conditions</p>
+          <p class="stat-value" id="conditions"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="forecast-section" class="forecast" aria-labelledby="forecast-title" hidden>
+      <h2 id="forecast-title">5-day forecast</h2>
+      <ul id="forecast-list" class="cards"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
